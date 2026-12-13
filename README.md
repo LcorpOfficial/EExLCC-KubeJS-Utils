@@ -22,10 +22,20 @@ the `gym_leader` player tag. Use tab completion for available choices.
 | `/npclistspawn [list]` | Spawn a random NPC from a configured list at your location. Defaults to `test`. |
 | `/npclistspawnat <x> <y> <z> [list]` | Spawn a random NPC at the given position. Defaults to `test`. |
 | `/msd give [player] <category> <entry> [count]` | Give a Mega Showdown item to yourself or a player. Count defaults to 1, up to 64. |
+| `/loadbot spawn [count]` | Spawn registered survival player bots for server load testing. |
+| `/loadbot list` / `/loadbot remove <name\|all>` | Inspect or disconnect load bots. |
+| `/loadbot combat <name> <hostile\|mobs\|off>` | Change a bot's melee targets. Defaults to hostiles. |
+| `/loadbot radius <name> <blocks>` | Set the maximum distance of each stroll from the bot's position when it starts. |
 
 Hypertrain presets: `fast_attacker`, `fast_special_attacker`, `physical_tank`,
 `special_tank`, `bulky_physical_attacker`, `bulky_special_attacker`, and
 `fast_support`.
+
+Load bots favor longer strolls, collect food and equipment upgrades, drop replaced
+gear, hunt food animals when supplies run out, retreat at low health, and eat once
+clear of danger. They retaliate against fresh attackers, including other players.
+See [load bot behavior and testing limits](config/LOAD_BOTS.md). Initial
+installation requires the included server-side transport JAR and a server restart.
 
 Mega Showdown categories: `mega`, `zcrystal`, `showdown_item`, `held_form_change`,
 `solo_fusion`, `du_fusion`, `form_change_interact`, and
