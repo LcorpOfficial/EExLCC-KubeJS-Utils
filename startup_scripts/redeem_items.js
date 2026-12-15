@@ -15,6 +15,6 @@ StartupEvents.registry('item', function (event) {
       .texture('kubejs:item/redeem_items/' + item[0])
       .tag('lcc:redeem_items')
       .tooltip(Text.gray(item[3]))
-      .tooltip(Text.gray('Can be redeemed at a Gift-o-Tron'))
+      .tooltip(Text.gray('Can be redeemed at a Gift-o-Matic Machine'))
   })
 })

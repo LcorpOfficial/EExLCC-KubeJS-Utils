@@ -4,6 +4,7 @@
   const NPC_ID = 'cobblemon:lumisene_construct'
   const BUCKET = 1000
   const Enemy = Java.loadClass('net.minecraft.world.entity.monster.Enemy')
+  const Creeper = Java.loadClass('net.minecraft.world.entity.monster.Creeper')
   const LivingEntity = Java.loadClass('net.minecraft.world.entity.LivingEntity')
   const NPCClasses = Java.loadClass('com.cobblemon.mod.common.api.npc.NPCClasses')
   const NPCEntity = Java.loadClass('com.cobblemon.mod.common.entity.npc.NPCEntity')
@@ -107,7 +108,8 @@
     const cz = pos.getZ() + 0.5
     const found = level.getEntitiesOfClass(LivingEntity,
       new AABB(cx - 32, cy - 32, cz - 32, cx + 32, cy + 32, cz + 32),
-      e => e instanceof Enemy && e.isAlive() && !e.isSpectator() && e.distanceToSqr(cx, cy, cz) <= 1024)
+      e => e instanceof Enemy && !(e instanceof Creeper) && e.isAlive() && !e.isSpectator()
+        && e.distanceToSqr(cx, cy, cz) <= 1024)
     const mobs = []
     for (let i = 0; i < found.size(); i++) mobs.push(found.get(i))
     mobs.sort((a, b) => a.distanceToSqr(cx, cy, cz) - b.distanceToSqr(cx, cy, cz))
