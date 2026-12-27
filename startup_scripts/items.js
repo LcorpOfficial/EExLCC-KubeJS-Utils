@@ -29,6 +29,7 @@ StartupEvents.registry('item', event => {
   event.create('badge_dragon').displayName('Dragon Badge').unstackable().rarity('rare').fireResistant().tag('lcc:badges').texture('kubejs:item/badge/badge_dragon')
   event.create('badge_dark').displayName('Dark Badge').unstackable().rarity('rare').fireResistant().tag('lcc:badges').texture('kubejs:item/badge/badge_dark')
   event.create('badge_fairy').displayName('Fairy Badge').unstackable().rarity('rare').fireResistant().tag('lcc:badges').texture('kubejs:item/badge/badge_fairy')
+  event.create('badge_frosted').displayName('Frosted Badge').unstackable().rarity('rare').fireResistant().tag('lcc:badges').texture('kubejs:item/badge/badge_frosted')
 
   event.create('badge_league')
     .displayName('League Badge')

@@ -231,21 +231,21 @@ Legacy item textures remain for unmigrated stacks in storage.
 Restart for initial
 installation; `/reload` applies subsequent server-side configuration changes.
 
-The KubeJS daily replacement keeps the existing noon schedule in
-`America/Indiana/Indianapolis` and the existing welcome message. Both the helper
-mod's reward command and KubeJS grant one `kubejs:lure_ticket`. Claim records
-live under Forge's `PlayerPersisted`, survive death, and use the old mod's window
-key format. Login also copies the old attachment's latest claim while that mod
-is installed.
+One `kubejs:lure_ticket` is available from noon to the following noon in
+`America/Indiana/Indianapolis`. Players receive it on login or if they are
+already online when the next window starts. Unclaimed tickets expire when the
+window ends. KubeJS stores claims in `PlayerPersisted` so they survive death,
+and imports the latest claim from the helper mod's attachment while it is installed.
 
-- `dailyReward.mode: "auto"` (default): while **lccreward** is installed, let it
-  grant the ticket. KubeJS does not grant a duplicate.
-  After removing the helper jar and restarting, KubeJS handles login rewards.
+- `dailyReward.mode: "auto"` (default): while **lccreward** is installed, it
+  grants tickets from noon to midnight. KubeJS grants the previous window's
+  ticket from midnight to noon if the player has not already claimed it.
+  Keep the schedule and reward item the same in both configurations.
+  After removing the helper jar and restarting, KubeJS handles the full window.
 - `"off"`: disable KubeJS daily rewards.
 - `"kubejs"`: force KubeJS to grant; disable/remove the old mod's grant first.
 
-Before today's first configured time there is no daily claim, matching the old
-mod. Rejoining or claiming repeatedly in the same window gives nothing extra.
+Rejoining or claiming repeatedly in the same window gives nothing extra.
 If the helper mod is removed, KubeJS also provides the compatible operator
 command `/lccreward give [targets] [force]`. Force bypasses the claim-window check.
 Removing the helper is not necessary to test the lure itself; leaving the default

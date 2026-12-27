@@ -1,6 +1,5 @@
 // Commands, legacy advancement overrides, and a replacement for lccreward's
-// login grant. In auto mode the old mod grants the configured ticket while it
-// is installed, without a duplicate KubeJS login grant.
+// login grant. In auto mode KubeJS extends the old mod's window past midnight.
 ;(function () {
   var config = JSON.parse(JsonIO.readString('kubejs/config/poke_lures.json'))
   var daily = config.dailyReward || { mode: 'off' }
@@ -8,6 +7,7 @@
   var ZonedDateTime = Java.loadClass('java.time.ZonedDateTime')
   var Tag = Java.loadClass('net.minecraft.nbt.CompoundTag')
   var LEGACY_MOD = Platform.isLoaded('lccreward')
+  var DELEGATE = daily.mode === 'auto' && LEGACY_MOD
   var CLAIM_KEY = 'lccPokeLureRewardWindow'
   var times = (daily.times || []).map(function (time) {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('Invalid daily reward time: ' + time)
@@ -43,13 +43,15 @@
     if (!root.contains('PlayerPersisted', 10)) root.put('PlayerPersisted', new Tag())
     return root.getCompound('PlayerPersisted')
   }
-  function windowKey() {
+  function rewardWindow() {
     var now = ZonedDateTime.now(zone)
     var minutes = Number(now.getHour()) * 60 + Number(now.getMinute())
+    var day = Number(now.toLocalDate().toEpochDay())
     var last = -1
     for (var i = 0; i < times.length; i++) if (times[i] <= minutes) last = times[i]
-    // Match the old mod: no grant before today's first scheduled time.
-    return last < 0 ? -1 : Number(now.toLocalDate().toEpochDay()) * 1440 + last
+    if (last >= 0) return { key: day * 1440 + last, previousDay: false }
+    if (times.length === 0) return { key: -1, previousDay: false }
+    return { key: (day - 1) * 1440 + times[times.length - 1], previousDay: true }
   }
   function migrateClaim(player) {
     if (!LEGACY_MOD) return
@@ -59,22 +61,39 @@
     var saved = persisted(player)
     if (value >= 0 && (!saved.contains(CLAIM_KEY) || value > Number(saved.getLong(CLAIM_KEY)))) saved.putLong(CLAIM_KEY, value)
   }
-  function claim(player, force) {
-    if (daily.mode === 'off' || (daily.mode === 'auto' && LEGACY_MOD)) return false
-    var key = windowKey()
+  function claim(player, force, window) {
+    if (daily.mode === 'off') return false
+    window = window || rewardWindow()
+    migrateClaim(player)
+    // The helper handles today's windows. It cannot grant yesterday's window
+    // after midnight, so KubeJS can use its claim record and fill that gap.
+    if (DELEGATE && !window.previousDay) return false
+    var key = window.key
     if (!force && key < 0) return false
     var saved = persisted(player)
     if (!force && saved.contains(CLAIM_KEY) && Number(saved.getLong(CLAIM_KEY)) >= key) return false
     give(player, daily.item, rewardCount)
     saved.putLong(CLAIM_KEY, key)
+    console.info('[poke_lures] Granted daily reward to ' + String(player.getGameProfile().getName()) + ' (window ' + key + ')')
     if (daily.message) player.tell(Text.green(daily.message))
     return true
   }
+  function grantIfEligible(player, window) {
+    try { claim(player, false, window) }
+    catch (error) { console.error('[poke_lures] Daily reward failed: ' + String(error)) }
+  }
   PlayerEvents.loggedIn(function (event) {
-    event.server.scheduleInTicks(1, function () {
-      try { migrateClaim(event.player); claim(event.player) }
-      catch (error) { console.error('[poke_lures] Daily reward failed: ' + String(error)) }
-    })
+    event.server.scheduleInTicks(1, function () { grantIfEligible(event.player) })
+  })
+  var lastCheckedWindow
+  if (daily.mode !== 'off') ServerEvents.tick(function (event) {
+    if (event.server.getTickCount() % 20 !== 0) return
+    var window = rewardWindow()
+    if (window.key < 0 || window.key === lastCheckedWindow) return
+    lastCheckedWindow = window.key
+    if (DELEGATE && !window.previousDay) return
+    var players = event.server.getPlayerList().getPlayers().iterator()
+    while (players.hasNext()) grantIfEligible(players.next(), window)
   })
 
   ServerEvents.generateData('last', function (event) {
@@ -162,6 +181,6 @@
             .executes(guarded(function (ctx) { return claimTargets(ctx, BoolArgument.getBool(ctx, 'force')) }))))))
   })
   global.lccPokeLures.claim = claim
-  global.lccPokeLures.windowKey = windowKey
+  global.lccPokeLures.windowKey = function () { return rewardWindow().key }
   global.lccPokeLures.giveStack = giveStack
 })()
